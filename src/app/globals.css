@@ -1,0 +1,290 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   POWERPATH — DESIGN TOKENS
+   Deep, near-black control-room palette with restrained electric accents.
+   ========================================================================== */
+:root {
+  --pp-bg-0: #04060c; /* deepest layer (behind canvas vignette) */
+  --pp-bg: #070a12; /* page background */
+  --pp-bg-2: #0b1020; /* raised surfaces */
+
+  --pp-text: #eef2f8;
+  --pp-text-dim: #9aa6bd;
+  --pp-text-faint: #5f6b85;
+
+  --pp-line: rgba(120, 150, 200, 0.1);
+  --pp-line-strong: rgba(130, 165, 215, 0.22);
+
+  --pp-cyan: #1fd6ff;
+  --pp-cyan-soft: rgba(31, 214, 255, 0.14);
+  --pp-magenta: #c0497f;
+  --pp-amber: #f4b04e;
+
+  --pp-panel: rgba(146, 170, 214, 0.045);
+
+  --ease-precise: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+/* ============================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+  * {
+    border-color: var(--pp-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Deepest base color lives on <html> so the fixed background scene
+       (z-index -10) and translucent panels read against a real backdrop
+       while <body> stays transparent. */
+    background-color: var(--pp-bg-0);
+  }
+
+  body {
+    background-color: transparent;
+    color: var(--pp-text);
+    font-feature-settings: "cv11", "ss01", "tnum";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(31, 214, 255, 0.28);
+    color: #ffffff;
+  }
+
+  /* Custom, slim scrollbar to match the control-room aesthetic */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(130, 165, 215, 0.18);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(130, 165, 215, 0.32);
+    background-clip: content-box;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--pp-cyan);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+    line-height: 1.04;
+  }
+}
+
+/* ============================================================================
+   COMPONENT LAYER — reusable, design-system classes
+   ========================================================================== */
+@layer components {
+  /* --- Layout shell ----------------------------------------------------- */
+  .pp-container {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+  }
+
+  .pp-section {
+    @apply relative py-24 sm:py-32;
+  }
+
+  /* Eyebrow / kicker label used above section headings */
+  .pp-eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-2xs uppercase tracking-eyebrow text-cyan;
+  }
+
+  /* --- Panels (the floating "control-room" surfaces) -------------------- */
+  .pp-panel {
+    position: relative;
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 42%),
+      var(--pp-panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--pp-line-strong);
+    border-radius: 18px;
+    box-shadow: var(--tw-shadow, 0 24px 60px -20px rgba(0, 0, 0, 0.7));
+  }
+
+  .pp-panel-raised {
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 40%),
+      var(--pp-bg-2);
+    border: 1px solid var(--pp-line-strong);
+    border-radius: 18px;
+  }
+
+  /* Hairline corner ticks — subtle "instrument" framing for panels */
+  .pp-ticks::before,
+  .pp-ticks::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--pp-line-strong);
+    pointer-events: none;
+  }
+  .pp-ticks::before {
+    top: 10px;
+    left: 10px;
+    border-top: 1px solid;
+    border-left: 1px solid;
+  }
+  .pp-ticks::after {
+    bottom: 10px;
+    right: 10px;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
+  }
+
+  /* --- Buttons ---------------------------------------------------------- */
+  .pp-btn {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300;
+    transition-timing-function: var(--ease-precise);
+  }
+  .pp-btn-primary {
+    color: #021018;
+    background: linear-gradient(180deg, #5fe6ff, var(--pp-cyan));
+    box-shadow:
+      0 0 0 1px rgba(31, 214, 255, 0.4),
+      0 10px 30px -8px rgba(31, 214, 255, 0.5);
+  }
+  .pp-btn-primary:hover {
+    box-shadow:
+      0 0 0 1px rgba(31, 214, 255, 0.7),
+      0 14px 44px -8px rgba(31, 214, 255, 0.7);
+    transform: translateY(-1px);
+  }
+  .pp-btn-ghost {
+    @apply text-ink;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--pp-line-strong);
+  }
+  .pp-btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(31, 214, 255, 0.4);
+  }
+  .pp-btn:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  /* --- Inputs ----------------------------------------------------------- */
+  .pp-input {
+    @apply w-full rounded-lg bg-transparent px-3.5 py-2.5 text-sm text-ink transition-all duration-200 placeholder:text-ink-faint;
+    border: 1px solid var(--pp-line-strong);
+  }
+  .pp-input:focus {
+    outline: none;
+    border-color: var(--pp-cyan);
+    box-shadow:
+      0 0 0 3px rgba(31, 214, 255, 0.14),
+      inset 0 0 18px -10px rgba(31, 214, 255, 0.6);
+  }
+  .pp-input[aria-invalid="true"] {
+    border-color: rgba(228, 96, 96, 0.7);
+  }
+  .pp-input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgba(228, 96, 96, 0.15);
+  }
+  .pp-label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-ink-dim;
+  }
+
+  /* --- Chips / badges --------------------------------------------------- */
+  .pp-chip {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-2xs uppercase tracking-wider;
+    border: 1px solid var(--pp-line-strong);
+    color: var(--pp-text-dim);
+  }
+
+  /* --- Hairline data grid background (used inside hero / panels) -------- */
+  .pp-gridlines {
+    background-image:
+      linear-gradient(var(--pp-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--pp-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* The faint coordinate ruler used in the page shell margins */
+  .pp-rule {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--pp-line-strong) 0,
+      var(--pp-line-strong) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  }
+}
+
+/* ============================================================================
+   3D PERSPECTIVE UTILITIES
+   ========================================================================== */
+@layer utilities {
+  .perspective-near {
+    perspective: 1100px;
+    perspective-origin: 50% 40%;
+  }
+  .perspective-far {
+    perspective: 2000px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  /* tabular numerals for all the data-ish numbers across the app */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  /* gradient text used very sparingly for hero emphasis */
+  .pp-gradient-text {
+    background: linear-gradient(100deg, #ffffff 10%, #bfe9ff 45%, var(--pp-cyan) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .pp-mask-fade-b {
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+}
+
+/* ============================================================================
+   MOTION PREFERENCES
+   When the user prefers reduced motion we neutralize transitions/animations
+   so the site stays fully usable and calm. The 3D scene additionally checks
+   this flag in JS and renders a static frame.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
