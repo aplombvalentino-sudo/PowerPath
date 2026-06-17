@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { navLinks, brand } from "@/config/siteConfig";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/ui/Logo";
 import { MobileNav } from "./MobileNav";
 import { cn } from "@/lib/utils";
 
@@ -13,10 +14,8 @@ import { cn } from "@/lib/utils";
 function Wordmark() {
   return (
     <Link href="/" className="group inline-flex items-center gap-2.5 perspective-near" aria-label={`${brand.name} home`}>
-      <span className="relative grid h-7 w-7 place-items-center">
-        {/* stylized "power node" mark */}
-        <span className="absolute inset-0 rounded-md border border-cyan/40 bg-cyan-soft transition-transform duration-300 ease-precise group-hover:[transform:rotateY(28deg)]" />
-        <Icon name="bolt" size={15} className="relative text-cyan" />
+      <span className="relative grid h-8 w-8 place-items-center transition-transform duration-300 ease-precise will-change-transform group-hover:[transform:rotateY(24deg)]">
+        <Logo size={32} />
       </span>
       <span className="text-[17px] font-semibold tracking-tight text-ink transition-transform duration-300 ease-precise group-hover:[transform:translateZ(8px)]">
         {brand.wordmark}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { brand, footerColumns } from "@/config/siteConfig";
 import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/ui/Logo";
 
 export function Footer() {
   const year = 2026; // static; avoids hydration drift from new Date()
@@ -11,9 +12,7 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 place-items-center rounded-md border border-cyan/40 bg-cyan-soft">
-                <Icon name="bolt" size={15} className="text-cyan" />
-              </span>
+              <Logo size={30} />
               <span className="text-[17px] font-semibold tracking-tight text-ink">
                 {brand.wordmark}
               </span>
