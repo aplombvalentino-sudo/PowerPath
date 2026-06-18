@@ -96,20 +96,54 @@ function validate(state: FormState): FormErrors {
 /**
  * Submit a demo request.
  *
- * INTEGRATION POINT — in production this is replaced by a real network call,
- * e.g. `await fetch("/api/demo-request", { method: "POST", body: JSON.stringify(payload) })`,
- * surfacing any non-2xx response as a thrown error so the UI can show its
- * error/retry state. For the static marketing build it logs the payload and
- * resolves after a short simulated latency. It rejects when the email domain
- * is `fail.test` so the error UI is demonstrable.
+ * Delivers the request to our inbox via Web3Forms (https://web3forms.com) — a
+ * form-to-email service that needs no backend. The destination address is the
+ * one the access key was created with; the key is public by design, so it is
+ * read from the NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY env var (set it in .env.local
+ * for local dev and in your host's env vars for production).
+ *
+ * Any non-success response is thrown so the UI shows its error/retry state.
  */
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
 async function submitDemoRequest(payload: DemoRequest): Promise<void> {
-  // eslint-disable-next-line no-console
-  console.log("[Powerpath] demo request payload", payload);
-  await new Promise((resolve) => setTimeout(resolve, 1200));
-  const domain = payload.email.split("@")[1]?.toLowerCase() ?? "";
-  if (domain === "fail.test") {
-    throw new Error("Simulated delivery failure for the fail.test domain.");
+  const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+  if (!accessKey) {
+    // Fail loudly rather than silently dropping a lead.
+    // eslint-disable-next-line no-console
+    console.error(
+      "[Powerpath] NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY is not set — demo requests cannot be delivered. Add it to .env.local (and your host's env vars).",
+    );
+    throw new Error("Email delivery is not configured.");
+  }
+
+  // Web3Forms emails every key/value pair, so we send readable labels.
+  const body = {
+    access_key: accessKey,
+    subject: `New Powerpath demo request — ${payload.company || payload.name || "Website"}`,
+    from_name: "Powerpath website",
+    replyto: payload.email,
+    Name: payload.name,
+    Company: payload.company,
+    Role: payload.role,
+    Email: payload.email,
+    "Project types": payload.projectTypes.join(", ") || "—",
+    "Markets of interest": payload.regions.join(", ") || "—",
+    "Power need (MW)": payload.powerNeedMw.trim() || "—",
+    "Time horizon": payload.timeHorizon || "—",
+    Message: payload.message.trim() || "—",
+  };
+
+  const res = await fetch(WEB3FORMS_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data: { success?: boolean; message?: string } = await res
+    .json()
+    .catch(() => ({}));
+  if (!res.ok || !data.success) {
+    throw new Error(data.message || `Submission failed (${res.status}).`);
   }
 }
 

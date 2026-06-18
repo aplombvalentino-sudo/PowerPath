@@ -117,9 +117,12 @@ fallback, WebGL failures are caught by an error boundary, and
 - **Interconnection data** lives in `config/mockData.ts` shaped like a
   normalized feed. Swap the exported arrays for a fetched source and the Demo
   sandbox, Product table, forecasts, map, and strategy engine keep working.
-- **Contact form** posts through a clearly‑commented `submitDemoRequest()` stub
-  (`components/widgets/contact/ContactForm.tsx`) — replace its body with a real
-  `fetch('/api/...')`.
+- **Contact form / "Request demo"** delivers submissions to your inbox via
+  [Web3Forms](https://web3forms.com) (no backend required). Create a free access
+  key with the email you want requests sent to, then set
+  `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` in `.env.local` (and in your host's env vars
+  for production). See `.env.example`. The send logic lives in
+  `submitDemoRequest()` in `components/widgets/contact/ContactForm.tsx`.
 
 ---
 
